@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<!--
+╔══════════════════════════════════════════════════════════════════════════╗
+║  main-layout.html – Khung xương chung (Bài 4 · DRY Layout Dialect)     ║
+║                                                                          ║
+║  Vị trí: /WEB-INF/templates/layout/main-layout.html                    ║
+║                                                                          ║
+║  Cách hoạt động:                                                         ║
+║  • Các trang con dùng layout:decorate="~{layout/main-layout}"           ║
+║  • Phần nội dung thay đổi được đặt trong layout:fragment="content"      ║
+║  • Phần head bổ sung (CSS riêng) dùng layout:fragment="page-styles"     ║
+║  • Header và Footer chỉ viết MỘT LẦN ở đây, mọi trang đều kế thừa     ║
+╚══════════════════════════════════════════════════════════════════════════╝
+-->
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+
+    <!--
+    ┌──────────────────────────────────────────────────────────────────────┐
+    │  Title: trang con có thể override bằng cách đặt <title> riêng.      │
+    │  Layout Dialect sẽ ưu tiên <title> của trang con nếu có.            │
+    └──────────────────────────────────────────────────────────────────────┘
+    -->
+    <title th:text="${pageTitle} + ' · Nhà Hàng Bài 4'">
+        Nhà Hàng Bài 4
+    </title>
+
+    <!-- ── Google Fonts (dùng chung toàn site) ───────────────── -->
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin=""/>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&amp;family=Be+Vietnam+Pro:wght@300;400;500;600&amp;display=swap"
+          rel="stylesheet"/>
+
+    <style>
+        /* ════════════════════════════════════════════════════════
+           SHARED BASE STYLES – chỉ viết một lần, áp dụng toàn site
+           ════════════════════════════════════════════════════════ */
+
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --cream:         #fdf6ec;
+            --brown:         #3b1f0e;
+            --amber:         #c8781a;
+            --gold:          #e6a832;
+            --red:           #c0392b;
+            --green:         #1e7e4a;
+            --gray:          #7a6a5a;
+            --border:        #e8d9c4;
+            --shadow:        0 4px 24px rgba(59,31,14,.10);
+            --shadow-lg:     0 12px 40px rgba(59,31,14,.15);
+            --font-display:  'Playfair Display', Georgia, serif;
+            --font-body:     'Be Vietnam Pro', sans-serif;
+            --radius:        16px;
+        }
+
+        body {
+            background: var(--cream);
+            font-family: var(--font-body);
+            color: var(--brown);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ── HEADER (chung) ──────────────────────────────────── */
+        .site-header {
+            background: var(--brown);
+            color: #fff;
+            padding: 0;
+            position: relative;
+            overflow: hidden;
+        }
+        .site-header::before {
+            content: '';
+            position: absolute; inset: 0;
+            background: repeating-linear-gradient(
+                    45deg,
+                    transparent, transparent 18px,
+                    rgba(255,255,255,.03) 18px, rgba(255,255,255,.03) 36px
+            );
+            pointer-events: none;
+        }
+
+        /* Logo + tên nhà hàng */
+        .header-brand {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: .9rem;
+            padding: 1.6rem 1rem .8rem;
+            position: relative;
+        }
+        .header-brand .logo {
+            font-size: 2rem;
+            line-height: 1;
+        }
+        .header-brand .brand-name {
+            font-family: var(--font-display);
+            font-size: clamp(1.5rem, 4vw, 2.2rem);
+            letter-spacing: .04em;
+        }
+        .header-brand .brand-tagline {
+            font-size: .75rem;
+            color: var(--gold);
+            letter-spacing: .18em;
+            text-transform: uppercase;
+            margin-top: .15rem;
+        }
+
+        /* Nav điều hướng nằm trong header */
+        .header-nav {
+            display: flex;
+            justify-content: center;
+            gap: .25rem;
+            padding: .6rem 1rem 1.4rem;
+            position: relative;
+        }
+        .header-nav a {
+            color: rgba(255,255,255,.75);
+            text-decoration: none;
+            font-size: .82rem;
+            font-weight: 500;
+            padding: .4rem 1rem;
+            border-radius: 999px;
+            letter-spacing: .04em;
+            transition: background .15s, color .15s;
+        }
+        .header-nav a:hover,
+        .header-nav a.active {
+            background: rgba(255,255,255,.12);
+            color: #fff;
+        }
+        .header-nav a.active {
+            background: var(--amber);
+        }
+
+        /* Dải kẻ vàng phân cách */
+        .header-rule {
+            height: 3px;
+            background: linear-gradient(90deg, transparent, var(--gold), transparent);
+        }
+
+        /* Tiêu đề trang (được trang con cung cấp qua fragment) */
+        .page-title-bar {
+            text-align: center;
+            padding: 1.4rem 1rem 1.8rem;
+            position: relative;
+        }
+        .page-title-bar h1 {
+            font-family: var(--font-display);
+            font-size: clamp(1.4rem, 4vw, 2rem);
+            letter-spacing: .03em;
+        }
+        .page-title-bar .divider {
+            width: 50px; height: 2px;
+            background: var(--gold);
+            margin: .8rem auto 0;
+        }
+
+        /* ── MAIN CONTENT ────────────────────────────────────── */
+        .site-main {
+            flex: 1;
+            max-width: 1060px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 2.5rem 1.5rem 4rem;
+        }
+
+        /* ── FOOTER (chung) ──────────────────────────────────── */
+        .site-footer {
+            background: var(--brown);
+            color: rgba(255,255,255,.75);
+            padding: 2.5rem 1.5rem;
+            margin-top: auto;
+        }
+        .footer-inner {
+            max-width: 1060px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 2rem;
+        }
+        .footer-col h3 {
+            font-family: var(--font-display);
+            color: var(--gold);
+            font-size: .95rem;
+            margin-bottom: .75rem;
+            letter-spacing: .06em;
+        }
+        .footer-col p,
+        .footer-col address {
+            font-size: .82rem;
+            line-height: 1.8;
+            font-style: normal;
+        }
+        .footer-col a {
+            color: rgba(255,255,255,.7);
+            text-decoration: none;
+        }
+        .footer-col a:hover { color: var(--gold); }
+        .footer-bottom {
+            max-width: 1060px;
+            margin: 1.5rem auto 0;
+            padding-top: 1.25rem;
+            border-top: 1px solid rgba(255,255,255,.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: .5rem;
+            font-size: .75rem;
+            color: rgba(255,255,255,.4);
+        }
+
+        /* ── Flash messages (dùng chung) ─────────────────────── */
+        .flash {
+            display: flex;
+            align-items: center;
+            gap: .75rem;
+            padding: .9rem 1.25rem;
+            border-radius: 10px;
+            margin-bottom: 1.5rem;
+            font-size: .9rem;
+            font-weight: 500;
+            animation: slideDown .3s ease;
+        }
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-8px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        .flash-success {
+            background: #e8f7ef;
+            border: 1px solid #a8ddb9;
+            color: var(--green);
+        }
+        .flash-error {
+            background: #fdecea;
+            border: 1px solid #f5b7b1;
+            color: var(--red);
+        }
+    </style>
+
+    <!--
+    ════════════════════════════════════════════════════════════════
+    FRAGMENT: page-styles
+    Trang con có thể chèn thêm CSS riêng vào đây.
+    Nếu trang con không khai báo fragment này, phần tử dưới đây
+    (rỗng) sẽ bị giữ nguyên và không ảnh hưởng gì.
+    ════════════════════════════════════════════════════════════════
+    -->
+    <th:block layout:fragment="page-styles">
+        <!-- (trang con ghi đè nếu cần CSS bổ sung) -->
+    </th:block>
+</head>
+<body>
+
+<!-- ════════════════════════════════════════════════════════════
+     HEADER CHUNG – Logo nhà hàng + Nav + Tiêu đề trang
+     Viết một lần, tất cả trang con kế thừa tự động.
+     ════════════════════════════════════════════════════════════ -->
+<header class="site-header">
+
+    <!-- ── Logo + tên nhà hàng ──────────────────────── -->
+    <div class="header-brand">
+        <span class="logo">🍜</span>
+        <div>
+            <div class="brand-name">Nhà Hàng Hương Vị Quê</div>
+            <div class="brand-tagline">Ẩm thực truyền thống Việt Nam</div>
+        </div>
+    </div>
+
+    <!-- ── Nav điều hướng ───────────────────────────── -->
+    <nav class="header-nav">
+        <a th:href="@{/bai4/dishes}"
+           th:classappend="${#httpServletRequest.requestURI.contains('/bai4/dishes') and !#httpServletRequest.requestURI.contains('/detail')} ? 'active' : ''">
+            📋 Thực Đơn
+        </a>
+        <a th:href="@{/bai4/dishes}"
+           th:classappend="${#httpServletRequest.requestURI.contains('/detail')} ? 'active' : ''">
+            🔍 Chi Tiết
+        </a>
+    </nav>
+
+    <div class="header-rule"></div>
+
+    <!-- ── Tiêu đề trang động (do trang con cung cấp) ── -->
+    <div class="page-title-bar">
+        <h1 th:text="${pageTitle}">Trang</h1>
+        <div class="divider"></div>
+    </div>
+</header>
+
+<!-- ════════════════════════════════════════════════════════════
+     MAIN CONTENT – vùng nội dung thay đổi theo từng trang
+     layout:fragment="content" là "slot" để trang con điền vào.
+     ════════════════════════════════════════════════════════════ -->
+<main class="site-main">
+
+    <!-- Flash messages: hiển thị nếu Controller truyền vào -->
+    <div class="flash flash-success" th:if="${successMsg}">
+        <span>✓</span>
+        <span th:text="${successMsg}">Thành công!</span>
+    </div>
+    <div class="flash flash-error" th:if="${errorMsg}">
+        <span>⚠</span>
+        <span th:text="${errorMsg}">Có lỗi!</span>
+    </div>
+
+    <!--
+    ╔══════════════════════════════════════════════════════════════╗
+    ║  CONTENT FRAGMENT – trang con ghi đè vùng này               ║
+    ║  Nội dung mẫu dưới đây chỉ hiện khi render layout trực tiếp ║
+    ╚══════════════════════════════════════════════════════════════╝
+    -->
+    <div layout:fragment="content">
+        <p style="text-align:center;color:var(--gray);padding:4rem 0;">
+            (Nội dung trang sẽ được điền vào đây bởi trang con)
+        </p>
+    </div>
+
+</main>
+
+<!-- ════════════════════════════════════════════════════════════
+     FOOTER CHUNG – Thông tin liên hệ
+     Viết một lần, tất cả trang con kế thừa tự động.
+     ════════════════════════════════════════════════════════════ -->
+<footer class="site-footer">
+    <div class="footer-inner">
+
+        <!-- Cột 1: Thông tin nhà hàng -->
+        <div class="footer-col">
+            <h3>🍜 Hương Vị Quê</h3>
+            <p>
+                Nhà hàng ẩm thực truyền thống Việt Nam,<br/>
+                phục vụ hơn 20 năm với tình yêu ẩm thực.
+            </p>
+        </div>
+
+        <!-- Cột 2: Thông tin liên hệ -->
+        <div class="footer-col">
+            <h3>📍 Liên Hệ</h3>
+            <address>
+                123 Đường Lê Lợi, Quận 1<br/>
+                TP. Hồ Chí Minh, Việt Nam<br/>
+                <a href="tel:+84901234567">📞 0901 234 567</a><br/>
+                <a href="mailto:info@huongvique.vn">✉ info@huongvique.vn</a>
+            </address>
+        </div>
+
+        <!-- Cột 3: Giờ mở cửa -->
+        <div class="footer-col">
+            <h3>🕐 Giờ Mở Cửa</h3>
+            <p>
+                Thứ Hai – Thứ Sáu: 10:00 – 22:00<br/>
+                Thứ Bảy – Chủ Nhật: 09:00 – 23:00<br/>
+                Lễ, Tết: Mở cửa bình thường
+            </p>
+        </div>
+
+    </div>
+
+    <!-- Copyright -->
+    <div class="footer-bottom">
+        <span>© 2024 Nhà Hàng Hương Vị Quê. Bảo lưu mọi quyền.</span>
+        <span>Được xây dựng với Spring MVC + Thymeleaf Layout Dialect</span>
+    </div>
+</footer>
+
+</body>
+</html>

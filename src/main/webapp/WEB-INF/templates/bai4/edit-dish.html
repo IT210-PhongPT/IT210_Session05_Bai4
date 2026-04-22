@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title th:text="${pageTitle}">Chỉnh Sửa Món Ăn</title>
+    <style>
+        /* ── Reset & Base ───────────────────────────────────── */
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Be+Vietnam+Pro:wght@300;400;500;600&display=swap');
+
+        :root {
+            --cream:    #fdf6ec;
+            --brown:    #3b1f0e;
+            --amber:    #c8781a;
+            --gold:     #e6a832;
+            --red:      #c0392b;
+            --green:    #1e7e4a;
+            --gray:     #7a6a5a;
+            --border:   #e8d9c4;
+            --shadow:   0 4px 24px rgba(59,31,14,.10);
+            --shadow-lg: 0 12px 40px rgba(59,31,14,.15);
+            --font-display: 'Playfair Display', Georgia, serif;
+            --font-body:    'Be Vietnam Pro', sans-serif;
+        }
+
+        body {
+            background: var(--cream);
+            font-family: var(--font-body);
+            color: var(--brown);
+            min-height: 100vh;
+        }
+
+        /* ── Header ─────────────────────────────────────────── */
+        .header {
+            background: var(--brown);
+            color: #fff;
+            padding: 2.5rem 1rem 2rem;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        .header::before {
+            content: '';
+            position: absolute; inset: 0;
+            background: repeating-linear-gradient(
+                    45deg,
+                    transparent, transparent 18px,
+                    rgba(255,255,255,.03) 18px, rgba(255,255,255,.03) 36px
+            );
+        }
+        .header h1 {
+            font-family: var(--font-display);
+            font-size: clamp(1.6rem, 4vw, 2.4rem);
+            letter-spacing: .04em;
+            position: relative;
+        }
+        .header .subtitle {
+            margin-top: .5rem;
+            font-size: .85rem;
+            color: var(--gold);
+            letter-spacing: .15em;
+            text-transform: uppercase;
+            position: relative;
+        }
+        .header .divider {
+            width: 50px; height: 2px;
+            background: var(--gold);
+            margin: .9rem auto 0;
+            position: relative;
+        }
+
+        /* ── Container ──────────────────────────────────────── */
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 3rem 1.5rem 5rem;
+        }
+
+        /* ── Breadcrumb ─────────────────────────────────────── */
+        .breadcrumb {
+            display: flex;
+            align-items: center;
+            gap: .5rem;
+            font-size: .82rem;
+            color: var(--gray);
+            margin-bottom: 2rem;
+        }
+        .breadcrumb a {
+            color: var(--amber);
+            text-decoration: none;
+            font-weight: 500;
+        }
+        .breadcrumb a:hover { text-decoration: underline; }
+        .breadcrumb .sep { color: var(--border); }
+
+        /* ── Card Form ──────────────────────────────────────── */
+        .form-card {
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .form-card-header {
+            background: linear-gradient(135deg, var(--amber), var(--gold));
+            padding: 1.5rem 2rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        .form-card-header .icon {
+            font-size: 2rem;
+            background: rgba(255,255,255,.25);
+            border-radius: 12px;
+            width: 52px; height: 52px;
+            display: flex; align-items: center; justify-content: center;
+            flex-shrink: 0;
+        }
+        .form-card-header .info h2 {
+            font-family: var(--font-display);
+            font-size: 1.2rem;
+            color: #fff;
+            margin-bottom: .2rem;
+        }
+        .form-card-header .info .dish-id {
+            font-size: .78rem;
+            color: rgba(255,255,255,.8);
+            letter-spacing: .08em;
+        }
+
+        /* ── Form Fields ─────────────────────────────────────── */
+        .form-body { padding: 2rem; }
+
+        .field-group {
+            margin-bottom: 1.5rem;
+        }
+        .field-group:last-of-type { margin-bottom: 0; }
+
+        label {
+            display: block;
+            font-size: .82rem;
+            font-weight: 600;
+            color: var(--gray);
+            text-transform: uppercase;
+            letter-spacing: .08em;
+            margin-bottom: .5rem;
+        }
+
+        input[type="text"],
+        input[type="number"] {
+            width: 100%;
+            padding: .75rem 1rem;
+            border: 1.5px solid var(--border);
+            border-radius: 10px;
+            font-family: var(--font-body);
+            font-size: .95rem;
+            color: var(--brown);
+            background: #fdf8f2;
+            transition: border-color .2s, box-shadow .2s;
+            outline: none;
+        }
+        input[type="text"]:focus,
+        input[type="number"]:focus {
+            border-color: var(--amber);
+            box-shadow: 0 0 0 3px rgba(200,120,26,.12);
+            background: #fff;
+        }
+
+        /* ── Checkbox trạng thái ─────────────────────────────── */
+        .checkbox-wrap {
+            display: flex;
+            align-items: center;
+            gap: .75rem;
+            padding: .85rem 1rem;
+            border: 1.5px solid var(--border);
+            border-radius: 10px;
+            background: #fdf8f2;
+            cursor: pointer;
+            transition: border-color .2s, background .2s;
+            user-select: none;
+        }
+        .checkbox-wrap:has(input:checked) {
+            border-color: var(--green);
+            background: #f0faf4;
+        }
+
+        /*
+         * th:field="*{available}" trên checkbox sinh ra:
+         *   id="available"  name="available"  value="true"
+         * và tự động thêm checked nếu dish.isAvailable() == true
+         */
+        .checkbox-wrap input[type="checkbox"] {
+            width: 18px; height: 18px;
+            accent-color: var(--green);
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+        .checkbox-label {
+            font-size: .9rem;
+            font-weight: 500;
+            color: var(--brown);
+        }
+
+        /* ── Divider ─────────────────────────────────────────── */
+        .form-divider {
+            height: 1px;
+            background: var(--border);
+            margin: 1.75rem 0;
+        }
+
+        /* ── Action Buttons ──────────────────────────────────── */
+        .form-actions {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: .45rem;
+            padding: .75rem 1.6rem;
+            border-radius: 10px;
+            font-family: var(--font-body);
+            font-size: .9rem;
+            font-weight: 600;
+            cursor: pointer;
+            letter-spacing: .02em;
+            transition: all .15s;
+            border: none;
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background: var(--amber);
+            color: #fff;
+            flex: 1;
+            justify-content: center;
+        }
+        .btn-primary:hover {
+            background: var(--brown);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(59,31,14,.2);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--gray);
+            border: 1.5px solid var(--border);
+        }
+        .btn-secondary:hover {
+            background: var(--cream);
+            color: var(--brown);
+            border-color: var(--brown);
+        }
+
+        /* ── Note ────────────────────────────────────────────── */
+        .form-note {
+            margin-top: 1.25rem;
+            font-size: .78rem;
+            color: var(--gray);
+            text-align: center;
+            line-height: 1.6;
+        }
+
+        /* ── Responsive ─────────────────────────────────────── */
+        @media (max-width: 480px) {
+            .form-body { padding: 1.5rem; }
+            .form-actions { flex-direction: column; }
+            .btn-primary, .btn-secondary { width: 100%; justify-content: center; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ── Header ──────────────────────────────────────────────── -->
+<header class="header">
+    <h1 th:text="${pageTitle}">Chỉnh Sửa Món Ăn</h1>
+    <p class="subtitle">Quản trị thực đơn · Bài 3</p>
+    <div class="divider"></div>
+</header>
+
+<!-- ── Main content ────────────────────────────────────────── -->
+<main class="container">
+
+    <!-- Breadcrumb điều hướng -->
+    <nav class="breadcrumb">
+        <a th:href="@{/bai3/dishes}">← Danh sách thực đơn</a>
+        <span class="sep">/</span>
+        <span>Chỉnh sửa</span>
+    </nav>
+
+    <!--
+    ╔══════════════════════════════════════════════════════════════════╗
+    ║  FORM CHỈNH SỬA – th:object + th:field                         ║
+    ║                                                                  ║
+    ║  th:action  → @{/bai3/edit/{id}(id=${dish.id})}                 ║
+    ║               tạo URL động cho POST, ví dụ: /bai3/edit/3        ║
+    ║                                                                  ║
+    ║  th:object  → khai báo "command object" là đối tượng dish       ║
+    ║               từ Model. Từ đây th:field dùng *{...} thay vì     ║
+    ║               ${dish.field} dài dòng hơn.                       ║
+    ║                                                                  ║
+    ║  method="post" → submit bằng HTTP POST đến endpoint trên        ║
+    ╚══════════════════════════════════════════════════════════════════╝
+    -->
+    <div class="form-card">
+
+        <!-- Header card: hiển thị tên và ID món đang chỉnh sửa -->
+        <div class="form-card-header">
+            <div class="icon">✎</div>
+            <div class="info">
+                <h2 th:text="${dish.name}">Tên món ăn</h2>
+                <span class="dish-id">ID: <span th:text="${dish.id}">0</span></span>
+            </div>
+        </div>
+
+        <div class="form-body">
+
+            <form th:action="@{/bai3/edit/{id}(id=${dish.id})}"
+                  th:object="${dish}"
+                  method="post">
+
+                <!--
+                ┌──────────────────────────────────────────────────────────┐
+                │  INPUT: Tên món ăn                                       │
+                │                                                          │
+                │  th:field="*{name}"                                      │
+                │  ↑ Thymeleaf sinh ra:                                    │
+                │    id="name"  name="name"  value="Phở bò tái chín"      │
+                │                            (lấy từ dish.getName())       │
+                │                                                          │
+                │  Người dùng thấy tên cũ đã điền sẵn, có thể sửa.       │
+                └──────────────────────────────────────────────────────────┘
+                -->
+                <div class="field-group">
+                    <label for="name">Tên món ăn</label>
+                    <input type="text"
+                           id="name"
+                           th:field="*{name}"
+                           placeholder="Nhập tên món ăn..."
+                           required/>
+                </div>
+
+                <!--
+                ┌──────────────────────────────────────────────────────────┐
+                │  INPUT: Đơn giá                                          │
+                │                                                          │
+                │  th:field="*{price}"                                     │
+                │  ↑ Thymeleaf sinh ra:                                    │
+                │    id="price"  name="price"  value="85000.0"            │
+                │                              (lấy từ dish.getPrice())    │
+                └──────────────────────────────────────────────────────────┘
+                -->
+                <div class="field-group">
+                    <label for="price">Đơn giá (VNĐ)</label>
+                    <input type="number"
+                           id="price"
+                           th:field="*{price}"
+                           min="0"
+                           step="500"
+                           placeholder="Nhập giá tiền..."
+                           required/>
+                </div>
+
+                <!--
+                ┌──────────────────────────────────────────────────────────┐
+                │  CHECKBOX: Trạng thái còn hàng                           │
+                │                                                          │
+                │  th:field="*{available}"                                 │
+                │  ↑ Thymeleaf sinh ra:                                    │
+                │    id="available"  name="available"  value="true"       │
+                │    Nếu dish.isAvailable() == true → thêm checked        │
+                │    Nếu dish.isAvailable() == false → không có checked   │
+                │                                                          │
+                │  Khi submit:                                             │
+                │    - Checkbox được tích → gửi "available=true"          │
+                │    - Checkbox không tích → không gửi field này          │
+                │      Spring MVC sẽ bind false vào trường boolean.       │
+                └──────────────────────────────────────────────────────────┘
+                -->
+                <div class="field-group">
+                    <label>Trạng thái</label>
+                    <label class="checkbox-wrap">
+                        <input type="checkbox"
+                               th:field="*{available}"/>
+                        <span class="checkbox-label">Còn hàng (bỏ chọn nếu hết hàng)</span>
+                    </label>
+                </div>
+
+                <div class="form-divider"></div>
+
+                <!-- Nút hành động -->
+                <div class="form-actions">
+                    <a class="btn btn-secondary"
+                       th:href="@{/bai3/dishes}">
+                        ← Huỷ
+                    </a>
+                    <button type="submit" class="btn btn-primary">
+                        ✓ Lưu thay đổi
+                    </button>
+                </div>
+
+            </form><!-- /form -->
+
+            <p class="form-note">
+                * Trường có dấu <strong>*</strong> là bắt buộc.
+                Sau khi lưu, hệ thống sẽ chuyển về trang danh sách.
+            </p>
+
+        </div><!-- /form-body -->
+    </div><!-- /form-card -->
+
+</main>
+</body>
+</html>

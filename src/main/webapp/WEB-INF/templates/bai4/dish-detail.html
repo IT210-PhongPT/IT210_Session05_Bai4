@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<!--
+╔══════════════════════════════════════════════════════════════════════════╗
+║  dish-detail.html – Trang chi tiết một món ăn (Bài 4)                  ║
+║  Vị trí: /WEB-INF/templates/bai4/dish-detail.html                      ║
+║                                                                          ║
+║  Cũng dùng layout:decorate="~{layout/main-layout}" giống dish-list.html ║
+║  → Header, Footer, Flash messages được kế thừa tự động                  ║
+║  → Chỉ cần viết phần nội dung đặc thù (content fragment)               ║
+╚══════════════════════════════════════════════════════════════════════════╝
+-->
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/main-layout}">
+
+<head>
+  <title>Chi Tiết Món Ăn</title>
+
+  <!-- CSS riêng của trang chi tiết -->
+  <th:block layout:fragment="page-styles">
+    <style>
+      /* ── Breadcrumb ─────────────────────────────────── */
+      .breadcrumb {
+        display: flex;
+        align-items: center;
+        gap: .5rem;
+        font-size: .82rem;
+        color: var(--gray);
+        margin-bottom: 2rem;
+      }
+      .breadcrumb a { color: var(--amber); text-decoration: none; font-weight: 500; }
+      .breadcrumb a:hover { text-decoration: underline; }
+      .breadcrumb .sep { color: var(--border); }
+
+      /* ── Detail Card ────────────────────────────────── */
+      .detail-card {
+        background: #fff;
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: var(--shadow-lg);
+        max-width: 640px;
+        margin: 0 auto;
+      }
+
+      .detail-hero {
+        background: linear-gradient(135deg, var(--brown) 0%, #5c3520 100%);
+        padding: 3rem 2.5rem;
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+      }
+      .detail-hero::before {
+        content: '';
+        position: absolute; inset: 0;
+        background: repeating-linear-gradient(
+                45deg,
+                transparent, transparent 20px,
+                rgba(255,255,255,.02) 20px, rgba(255,255,255,.02) 40px
+        );
+      }
+      .detail-hero .dish-emoji {
+        font-size: 4rem;
+        display: block;
+        margin-bottom: 1rem;
+        position: relative;
+      }
+      .detail-hero h2 {
+        font-family: var(--font-display);
+        font-size: clamp(1.3rem, 4vw, 1.8rem);
+        color: #fff;
+        position: relative;
+        margin-bottom: .5rem;
+      }
+      .detail-hero .hero-id {
+        font-size: .78rem;
+        color: var(--gold);
+        letter-spacing: .1em;
+        position: relative;
+      }
+
+      /* ── Detail Body ────────────────────────────────── */
+      .detail-body { padding: 2.5rem; }
+
+      .detail-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 1rem 0;
+        border-bottom: 1px solid var(--border);
+      }
+      .detail-row:last-child { border-bottom: none; }
+
+      .detail-label {
+        font-size: .78rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: .09em;
+        color: var(--gray);
+      }
+      .detail-value {
+        font-size: 1rem;
+        font-weight: 600;
+        color: var(--brown);
+      }
+      .detail-value.price-value {
+        font-family: var(--font-display);
+        font-size: 1.3rem;
+        color: var(--amber);
+      }
+
+      /* Badge trạng thái */
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: .35rem;
+        padding: .35rem .9rem;
+        border-radius: 999px;
+        font-size: .82rem;
+        font-weight: 600;
+      }
+      .badge-available   { background: #e6f7ee; color: var(--green); border: 1px solid #b7e4cb; }
+      .badge-unavailable { background: #fdecea; color: var(--red);   border: 1px solid #f5b7b1; }
+      .badge-dot { width: 6px; height: 6px; border-radius: 50%; display: inline-block; }
+      .badge-available   .badge-dot { background: var(--green); }
+      .badge-unavailable .badge-dot { background: var(--red); }
+
+      /* ── Actions ────────────────────────────────────── */
+      .detail-actions {
+        padding: 0 2.5rem 2.5rem;
+        display: flex;
+        gap: 1rem;
+        flex-wrap: wrap;
+      }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: .45rem;
+        padding: .75rem 1.6rem;
+        border-radius: 10px;
+        font-family: var(--font-body);
+        font-size: .9rem;
+        font-weight: 600;
+        text-decoration: none;
+        transition: all .15s;
+      }
+      .btn-back {
+        background: transparent;
+        color: var(--gray);
+        border: 1.5px solid var(--border);
+        flex: 1;
+        justify-content: center;
+      }
+      .btn-back:hover {
+        background: var(--cream);
+        color: var(--brown);
+        border-color: var(--brown);
+      }
+
+      @media (max-width: 480px) {
+        .detail-body,
+        .detail-actions { padding: 1.5rem; }
+        .detail-actions { flex-direction: column; }
+        .btn-back { width: 100%; justify-content: center; }
+      }
+    </style>
+  </th:block>
+</head>
+
+<body>
+<!--
+════════════════════════════════════════════════════════════════
+FRAGMENT: content – Nội dung trang chi tiết món ăn
+Cũng dùng tên "content" như dish-list.html →
+Layout Dialect biết đây là phần cần điền vào layout.
+════════════════════════════════════════════════════════════════
+-->
+<div layout:fragment="content">
+
+  <!-- Breadcrumb điều hướng -->
+  <nav class="breadcrumb">
+    <a th:href="@{/bai4/dishes}">← Danh sách thực đơn</a>
+    <span class="sep">/</span>
+    <span th:text="${dish.name}">Tên món</span>
+  </nav>
+
+  <!--
+  ╔══════════════════════════════════════════════════════════════╗
+  ║  DETAIL CARD – hiển thị toàn bộ thông tin một món ăn        ║
+  ╚══════════════════════════════════════════════════════════════╝
+  -->
+  <div class="detail-card" th:if="${dish != null}">
+
+    <!-- Hero section -->
+    <div class="detail-hero">
+      <span class="dish-emoji">🍜</span>
+      <h2 th:text="${dish.name}">Tên món ăn</h2>
+      <span class="hero-id">Mã món: #<span th:text="${dish.id}">0</span></span>
+    </div>
+
+    <!-- Thông tin chi tiết -->
+    <div class="detail-body">
+
+      <div class="detail-row">
+        <span class="detail-label">Tên món ăn</span>
+        <span class="detail-value" th:text="${dish.name}">–</span>
+      </div>
+
+      <div class="detail-row">
+        <span class="detail-label">Đơn giá</span>
+        <span class="detail-value price-value"
+              th:text="${#numbers.formatDecimal(dish.price,0,'COMMA',0,'POINT') + ' đ'}">
+                    –
+                </span>
+      </div>
+
+      <div class="detail-row">
+        <span class="detail-label">Trạng thái</span>
+        <span class="badge badge-available" th:if="${dish.available}">
+                    <span class="badge-dot"></span> Còn hàng
+                </span>
+        <span class="badge badge-unavailable" th:unless="${dish.available}">
+                    <span class="badge-dot"></span> Hết hàng
+                </span>
+      </div>
+
+      <div class="detail-row">
+        <span class="detail-label">Mã ID</span>
+        <span class="detail-value" th:text="${dish.id}">–</span>
+      </div>
+
+    </div><!-- /detail-body -->
+
+    <!-- Nút hành động -->
+    <div class="detail-actions">
+      <a class="btn btn-back"
+         th:href="@{/bai4/dishes}">
+        ← Quay lại danh sách
+      </a>
+    </div>
+
+  </div><!-- /detail-card -->
+
+  <!-- Fallback: không tìm thấy món ăn -->
+  <div class="detail-card" th:unless="${dish != null}"
+       style="padding:3rem;text-align:center;">
+    <p style="font-size:3rem;margin-bottom:1rem;">🍽️</p>
+    <p style="color:var(--gray);">Không tìm thấy món ăn.</p>
+    <a class="btn btn-back" th:href="@{/bai4/dishes}"
+       style="display:inline-flex;margin-top:1.5rem;">← Quay lại</a>
+  </div>
+
+</div><!-- /layout:fragment="content" -->
+</body>
+</html>
